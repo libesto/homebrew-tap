@@ -1,9 +1,9 @@
 cask "unblock-pro" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.33"
-  sha256 arm:   "b5240206f5d681bae9ab0d227a60dee286510c38112d0be84c2de3ac1810757c",
-         intel: "9cd91781ce99e621ede3bb88686feee148938bc40d1a9223d5aaacd07b534d88"
+  version "2.0.34"
+  sha256 arm:   "807df1c4a886e507e614d338f073bc7c6636c8045accd4e305b53a4a2e9f9663",
+         intel: "9f8f32bc6b95398620860f7963aa54810284356936bdae70e89e814784fdfac4"
 
   url "https://github.com/by-sonic/unblock-pro/releases/download/v#{version}/UnblockPro-#{version}-mac-#{arch}.zip",
       verified: "github.com/by-sonic/unblock-pro/"
