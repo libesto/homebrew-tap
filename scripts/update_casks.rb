@@ -56,7 +56,9 @@ end
 
 def latest_gifski_download(repo)
   readme = JSON.parse(github_api("repos/#{repo}/contents/readme.md"))
-  readme_content = Base64.decode64(readme.fetch("content"))
+  readme_content = Base64.decode64(readme.fetch("content")).force_encoding(Encoding::UTF_8)
+  raise "README is not valid UTF-8: #{repo}/readme.md" unless readme_content.valid_encoding?
+
   match = readme_content.match(
     /\*\*Non-App Store version\*\*.*?\[Download\]\((?<url>https:\/\/www\.dropbox\.com\/[^)\s]+)\)\s+\*\((?<version>\d+\.\d+\.\d+)\s+.\s+macOS \d+\+\)\*/m
   )
