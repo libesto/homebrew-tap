@@ -70,7 +70,12 @@ end
 def download_sha256(url)
   digest = Digest::SHA256.new
   URI.open(url, "User-Agent" => "libesto-homebrew-tap-cask-updater") do |file|
-    digest.update(chunk) while (chunk = file.read(16 * 1024))
+    loop do
+      chunk = file.read(16 * 1024)
+      break unless chunk
+
+      digest.update(chunk)
+    end
   end
   digest.hexdigest
 end
