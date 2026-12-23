@@ -1,8 +1,11 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+require "base64"
+require "digest"
 require "json"
 require "net/http"
+require "open-uri"
 require "uri"
 
 ROOT = File.expand_path("..", __dir__)
@@ -29,8 +32,8 @@ CASKS = [
   },
 ].freeze
 
-def latest_release(repo)
-  uri = URI("https://api.github.com/repos/#{repo}/releases/latest")
+def github_api(path)
+  uri = URI("https://api.github.com/#{path}")
   request = Net::HTTP::Get.new(uri)
   request["Accept"] = "application/vnd.github+json"
   request["User-Agent"] = "libesto-homebrew-tap-cask-updater"
@@ -41,10 +44,33 @@ def latest_release(repo)
   end
 
   unless response.is_a?(Net::HTTPSuccess)
-    raise "GitHub API request failed for #{repo}: #{response.code} #{response.body}"
+    raise "GitHub API request failed for #{path}: #{response.code} #{response.body}"
   end
 
-  JSON.parse(response.body)
+  response.body
+end
+
+def latest_release(repo)
+  JSON.parse(github_api("repos/#{repo}/releases/latest"))
+end
+
+def latest_gifski_download(repo)
+  readme = JSON.parse(github_api("repos/#{repo}/contents/readme.md"))
+  readme_content = Base64.decode64(readme.fetch("content"))
+  match = readme_content.match(
+    /\*\*Non-App Store version\*\*.*?\[Download\]\((?<url>https:\/\/www\.dropbox\.com\/[^)\s]+)\)\s+\*\((?<version>\d+\.\d+\.\d+)\s+.\s+macOS \d+\+\)\*/m
+  )
+  raise "Non-App Store download not found in #{repo}/readme.md" unless match
+
+  { version: match[:version], url: match[:url] }
+end
+
+def download_sha256(url)
+  digest = Digest::SHA256.new
+  URI.open(url, "User-Agent" => "libesto-homebrew-tap-cask-updater") do |file|
+    digest.update(chunk) while (chunk = file.read(16 * 1024))
+  end
+  digest.hexdigest
 end
 
 def sha256(asset)
@@ -97,4 +123,31 @@ def update_cask(cask)
   puts "Updated #{cask.fetch(:path)} to #{version}"
 end
 
+def update_gifski_cask(repo)
+  download = latest_gifski_download(repo)
+  uri = URI(download.fetch(:url))
+  raise "Unexpected Gifski download host: #{uri.host}" unless uri.scheme == "https" && uri.host == "www.dropbox.com"
+
+  path = File.join(ROOT, "Casks/gifski.rb")
+  content = File.read(path)
+  current_version = content.match(/version "([^"]+)"/)&.[](1)
+  current_url = content.match(/url "([^"]+)"/)&.[](1)
+  current_sha = content.match(/sha256 (?:"([a-f0-9]{64})"|:no_check)/)
+
+  if current_version == download.fetch(:version) && current_url == download.fetch(:url) && current_sha&.[](1)
+    puts "Casks/gifski.rb already up to date (#{current_version})"
+    return
+  end
+
+  checksum = download_sha256(download.fetch(:url))
+  updated = content.sub(/version "[^"]+"/, %(version "#{download.fetch(:version)}"))
+  updated = updated.sub(/sha256 (?:"[a-f0-9]{64}"|:no_check)/, %(sha256 "#{checksum}"))
+  updated = updated.sub(/url "[^"]+"/, %(url "#{download.fetch(:url)}"))
+  raise "Failed to update Casks/gifski.rb" if updated == content
+
+  File.write(path, updated)
+  puts "Updated Casks/gifski.rb to #{download.fetch(:version)}"
+end
+
 CASKS.each { |cask| update_cask(cask) }
+update_gifski_cask("libesto/Gifski")

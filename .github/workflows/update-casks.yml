@@ -16,7 +16,7 @@ jobs:
       - name: Check out tap
         uses: actions/checkout@v4
 
-      - name: Update casks from GitHub releases
+      - name: Update casks
         run: ruby scripts/update_casks.rb
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -25,6 +25,7 @@ jobs:
         run: |
           ruby -c Casks/langswitcher.rb
           ruby -c Casks/unblock-pro.rb
+          ruby -c Casks/gifski.rb
 
       - name: Commit and push changes
         run: |
