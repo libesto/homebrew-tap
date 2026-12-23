@@ -24,6 +24,7 @@ jobs:
       - name: Validate cask syntax
         run: |
           ruby -c Casks/langswitcher.rb
+          ruby -c Casks/open-tangerine.rb
           ruby -c Casks/unblock-pro.rb
           ruby -c Casks/gifski.rb
 

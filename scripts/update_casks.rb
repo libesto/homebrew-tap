@@ -30,6 +30,15 @@ CASKS = [
       intel: /^UnblockPro-(?<version>.+)-mac-x64\.zip$/,
     },
   },
+  {
+    path: "Casks/open-tangerine.rb",
+    repo: "sintaxerrorpvtltd/Open-Tangerine",
+    version_regex: /version "([^"]+)"/,
+    sha_regex: /sha256 "([a-f0-9]{64})"/,
+    assets: {
+      universal: /^Open-Tangerine-(?<version>.+)-macOS\.zip$/,
+    },
+  },
 ].freeze
 
 def github_api(path)
