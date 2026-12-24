@@ -23,7 +23,7 @@ brew install --cask gifski
 
 | App | Description | Compatibility | Install |
 | --- | --- | --- | --- |
-| [Gifski](https://github.com/libesto/Gifski) | Convert videos to high-quality GIFs. | macOS 26 (Tahoe) or later | `brew install --cask gifski` |
+| [Gifski](https://github.com/sindresorhus/Gifski) | Convert videos to high-quality GIFs. | macOS 26 (Tahoe) or later | `brew install --cask gifski` |
 | [LangSwitcher](https://github.com/reg2005/langSwitcher) | Convert text typed with the wrong keyboard layout. | macOS 13 (Ventura) or later | `brew install --cask langswitcher` |
 | [Open Tangerine](https://github.com/sintaxerrorpvtltd/Open-Tangerine) | Local file converter and toolbox. | macOS 15 (Sequoia) or later | `brew install --cask open-tangerine` |
 | [UnblockPro](https://github.com/by-sonic/unblock-pro) | DPI bypass for Discord and YouTube. | Apple silicon and Intel; see the publisher for macOS requirements. | `brew install --cask unblock-pro` |

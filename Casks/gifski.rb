@@ -6,10 +6,10 @@ cask "gifski" do
       verified: "dropbox.com/"
   name "Gifski"
   desc "Convert videos to high-quality GIFs"
-  homepage "https://github.com/libesto/Gifski"
+  homepage "https://github.com/sindresorhus/Gifski"
 
   livecheck do
-    url "https://raw.githubusercontent.com/libesto/Gifski/main/readme.md"
+    url "https://raw.githubusercontent.com/sindresorhus/Gifski/main/readme.md"
     regex(/\*\*Non-App Store version\*\*.*?\[Download\]\([^)]+\)\s+\*\((\d+\.\d+\.\d+)\s+.\s+macOS/m)
   end
 

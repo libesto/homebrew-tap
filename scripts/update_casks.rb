@@ -166,4 +166,4 @@ def update_gifski_cask(repo)
 end
 
 CASKS.each { |cask| update_cask(cask) }
-update_gifski_cask("libesto/Gifski")
+update_gifski_cask("sindresorhus/Gifski")
